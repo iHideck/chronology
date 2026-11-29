@@ -192,7 +192,16 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const link = (x) => (isWebUrl(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title));
 // <script> の中に埋め込む JSON。データに「</script>」などが入っても、スクリプトの外に出られないよう < を \u003c にする
 const scriptJSON = (v) => JSON.stringify(v).replace(/</g, '\\u003c');
-const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='3' width='8' height='26' rx='2' fill='%23d4452c'/%3E%3Crect x='18' y='9' width='8' height='20' rx='2' fill='%232c5aa0'/%3E%3C/svg%3E";
+// アイコンは icons/ に実ファイルで置く。データ URI の SVG だけだと、ブックマークやホーム画面（iOS Safari など）が使えず、
+// ドメイン直下の /favicon.ico（別のサイトのもの）を拾ってしまう。どの階層のページからも同じ所を指すよう、サイトの絶対パスで書く
+const ICON_BASE = `${new URL(SITE_URL).pathname}icons/`;
+const ICON_TAGS = [
+  `<link rel="icon" href="${ICON_BASE}favicon.ico" sizes="32x32">`,
+  `<link rel="icon" href="${ICON_BASE}icon.svg" type="image/svg+xml">`,
+  `<link rel="apple-touch-icon" href="${ICON_BASE}apple-touch-icon.png">`,
+  `<link rel="manifest" href="${ICON_BASE}site.webmanifest">`,
+  '<meta name="apple-mobile-web-app-title" content="年表">',
+];
 
 function htmlDoc({ title, description, url, head, body }) {
   return [
@@ -201,7 +210,7 @@ function htmlDoc({ title, description, url, head, body }) {
     '<head>',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
-    `<link rel="icon" href="${ICON}">`,
+    ...ICON_TAGS,
     '<meta property="og:type" content="website">',
     '<meta property="og:locale" content="ja_JP">',
     `<meta property="og:title" content="${esc(title)}">`,
